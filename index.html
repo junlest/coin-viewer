@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="코인보기">
+  <meta name="theme-color" content="#0b0e11">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>코인 자동매매 · 보기 전용</title>
+  <link rel="stylesheet" href="static/style.css?v=202612121539">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">코인 자동매매</div>
+    <div id="modeBadges" class="badges"></div>
+    <div class="kpis" id="kpiBar"></div>
+    <div class="seg cur-seg" id="curSeg" title="금액을 어떤 통화로 볼지"><button data-c="q">USDT</button><button data-c="krw">원화</button></div>
+    <button class="btn ghost" id="btnLan" hidden title="같은 와이파이의 태블릿·폰에서 이 화면 보기">태블릿 접속</button>
+    <button class="btn ghost" id="btnFunds">자금 설정</button>
+    <button class="btn ghost" id="btnStatus">설정 · 상태</button>
+  </header>
+
+  <div class="layout">
+  <nav class="sidebar" aria-label="메뉴">
+    <a href="#dash" data-view="dash"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg><span>자동매매</span></a>
+    <a href="#money" data-view="money"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>자금 분석</span></a>
+    <a href="#chart" data-view="chart"><svg viewBox="0 0 24 24"><path d="M6 4v16M6 8h-2v6h2M12 6v12M12 9h-2v4h2M18 3v15M18 6h-2v8h2"/></svg><span>차트</span></a>
+  </nav>
+  <div class="content">
+  <main class="split view" id="view-dash">
+    <section class="report" id="dashReport">
+      <div class="panel-head"><h2>30일 리포트</h2><span class="muted small" id="repSub"></span></div>
+      <div id="repBody"><div class="spin">불러오는 중…</div></div>
+    </section>
+    <!-- 왼쪽: 보유 현황 -->
+    <section class="panel" id="portfolioPanel">
+      <div class="panel-head">
+        <h2>보유 현황</h2>
+        <div class="head-actions">
+          <button class="btn ghost" id="btnTrades">매매 이력</button>
+        </div>
+      </div>
+      <div class="summary" id="summary"></div>
+      <div class="pnl-box">
+        <div class="pnl-head">
+          <h3>기간별 실현 손익</h3>
+          <div class="seg" id="pnlSeg">
+            <button data-p="day" class="on">오늘</button>
+            <button data-p="week">이번 주</button>
+            <button data-p="month">이번 달</button>
+            <button data-p="all">전체</button>
+          </div>
+        </div>
+        <div id="pnlBody"></div>
+      </div>
+      <div class="cards" id="coinCards"></div>
+    </section>
+
+    <!-- 오른쪽: 자동매매 관리 -->
+    <section class="panel" id="controlPanel">
+      <div class="panel-head">
+        <h2>자동매매 관리</h2>
+        <div class="head-actions">
+          <button class="btn ghost" id="btnScanner">AI 스캐너</button>
+          <button class="btn" id="btnAdd">+ 코인 추가</button>
+        </div>
+      </div>
+      <div class="engine" id="engineBox"></div>
+      <div id="autoList"></div>
+    </section>
+  </main>
+
+  <section class="view" id="view-money" hidden>
+    <div class="vhead"><h2>나의 자금 분석</h2><span class="muted" id="moneySub"></span></div>
+    <div id="moneyBody"><div class="spin">불러오는 중…</div></div>
+  </section>
+
+  <section class="view trade" id="view-chart" hidden>
+    <div class="tape" id="tape"><div class="tape-in" id="tapeIn"></div></div>
+    <div class="t-top">
+      <div class="t-sym"><button class="t-listbtn" id="tListBtn" title="코인 목록"><b id="tSym">-</b><i class="caret"></i></button><span class="tag" id="tVenue"></span></div>
+      <div class="t-px"><div id="tPx" class="num">-</div><div id="tChg" class="num small">-</div></div>
+      <div class="t-stat"><span>24시간 고가</span><b id="tHi" class="num">-</b></div>
+      <div class="t-stat"><span>24시간 저가</span><b id="tLo" class="num">-</b></div>
+      <div class="t-stat"><span>24시간 거래대금</span><b id="tVol" class="num">-</b></div>
+      <div class="t-stat" id="tFundBox"><span>펀딩비 / 남은 시간</span><b id="tFund" class="num">-</b></div>
+      <span class="grow"></span>
+      <span class="live" id="tLive"><i></i>연결 중</span>
+    </div>
+    <div class="t-grid">
+      <aside class="t-list">
+        <div class="sheet-head"><b>코인 선택</b><button class="btn ghost sm" id="tListClose">닫기</button></div>
+        <div class="seg list-mode" id="cTab"><button data-m="all" class="on">전체</button><button data-m="short">단타 추천</button><button data-m="long">장타 추천</button></div>
+        <div class="c-info" id="cInfo" hidden></div>
+        <input id="cSearch" placeholder="코인 검색 (예: BTC)" autocomplete="off">
+        <div class="seg small-seg" id="cSort"><button data-s="vol" class="on">거래대금</button><button data-s="chg">상승률</button><button data-s="fall">하락률</button></div>
+        <div class="c-head" id="cHead"><span data-k="name">코인</span><span data-k="px">현재가</span><span data-k="chg">등락</span></div>
+        <div id="cList" class="c-list"></div>
+      </aside>
+      <div class="t-main">
+        <div class="t-tools">
+          <div class="seg" id="chIv"></div>
+          <span class="grow"></span>
+          <label class="chk"><input type="checkbox" id="optCloud" checked> 구름</label>
+          <label class="chk"><input type="checkbox" id="optLines" checked> 전환·기준</label>
+          <label class="chk"><input type="checkbox" id="optMA"> 이평</label>
+          <label class="chk"><input type="checkbox" id="optLevels" checked> 지지·저항</label>
+          <label class="chk" title="큰손(고래)의 큰 체결·호가 벽·거래대금 급증 봉"><input type="checkbox" id="optWhale" checked> 🐋 고래</label>
+          <label class="chk"><input type="checkbox" id="optEntry" checked> 진입·손익</label>
+          <div class="seg"><button id="btnLW" class="on">분석 차트</button><button id="btnTV">TradingView</button></div>
+        </div>
+        <div class="t-chart">
+          <div id="lw" class="lw"><canvas id="cloudCv" class="cloud-cv"></canvas><div class="lw-legend" id="lwLegend"></div><div class="pos-tags" id="posTags"></div><div class="lv-tags" id="lvTags"></div></div>
+          <div id="tvBox" class="tvbox" hidden></div>
+        </div>
+        <div class="t-bottom">
+          <div class="tabs" id="bTabs">
+            <button data-b="pos" class="on">내 포지션 <span id="posCnt"></span></button>
+            <button data-b="hist">매매 기록</button>
+            <button data-b="news">경제·속보</button>
+          </div>
+          <div class="b-body" id="bBody"></div>
+        </div>
+      </div>
+      <aside class="t-side">
+        <div class="tabs" id="sTabs"><button data-s="ai" class="on">AI 추천</button><button data-s="whale">🐋 고래</button><button data-s="ana">분석·진입</button><button data-s="book">호가·체결</button></div>
+        <div id="sBody" class="s-body"></div>
+      </aside>
+    </div>
+  </section>
+  </div>
+</div>
+
+  <div class="modal-back" id="modalBack" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head"><h3 id="modalTitle"></h3><button class="x" id="modalClose" aria-label="닫기">×</button></div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+  <div class="tip" id="tip" hidden></div>
+
+  <div id="boot"><div class="boot-in"><div class="boot-t">코인 자동매매</div><div class="boot-s">불러오는 중… (처음 한 번은 몇 초 걸려요)</div><div class="boot-bar"><i></i></div></div></div>
+  <script src="wasm_exec.js?v=202612121539"></script>
+  <script src="boot.js?v=202612121539"></script>
+  <script src="static/lwc.js?v=202612121539"></script>
+  <script src="static/app.js?v=202612121539"></script>
+  <script src="static/views.js?v=202612121539"></script>
+  <script src="static/trade.js?v=202612121539"></script>
+  <script src="static/alarm.js?v=202612121539"></script>
+</body>
+</html>
